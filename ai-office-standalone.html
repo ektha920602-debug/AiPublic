@@ -915,7 +915,7 @@ async function callAPI(kind, sys, prompt){
       body: JSON.stringify({
         systemInstruction:{ parts:[{ text:sys }] },
         contents:[{ role:'user', parts:[{ text:prompt }] }],
-        generationConfig:{ temperature:0.8, maxOutputTokens:400 }
+        generationConfig:{ temperature:0.8, maxOutputTokens:2048 }
       })
     });
     const j = await r.json().catch(() => ({}));
@@ -1007,7 +1007,11 @@ async function send(text){
   if(ids.length === 1){ await answerAs(ids[0], t); return; }
 
   const topic = topicOf(t);
-  const primary = bestAgent(topic);
+  let primary = bestAgent(topic);
+  if(S.mode === 'api' && !hasKey(BY[primary].kind)){
+    const connected = AGENTS.find(a => hasKey(a.kind));
+    if(connected) primary = connected.id;
+  }
   await answerAs(primary, t);
   if(/다들|모두/.test(t)) return;
   if(topic && Math.random() < .35){

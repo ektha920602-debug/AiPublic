@@ -798,10 +798,6 @@ async function dbBoot(){
       S.msgs = rows.map(msgFromRow);
       lastDbId = S.msgs.reduce((n, m) => Math.max(n, m.dbId || 0), 0);
       save(); renderAll();
-      AGENTS.forEach((a, i) => {
-        const last = lastMessageOf(a.id);
-        if(last) setTimeout(() => setBubble(a.id, last.text), 200 + i * 120);
-      });
     }else{
       await dbSeedWelcome();
     }
@@ -1680,6 +1676,13 @@ function tickClock(){
 }
 setInterval(tickClock, 20000);
 
+function primeBubbles(){
+  AGENTS.forEach(a => {
+    const last = lastMessageOf(a.id);
+    if(last) setBubble(a.id, last.text);
+  });
+}
+
 /* ════════════════ 시작 ════════════════ */
 function boot(){
   tickClock();
@@ -1693,14 +1696,11 @@ function boot(){
     setTalkState('idle');
     talkTest();
   }
-  dbBoot();
+  dbBoot().then(() => setTimeout(primeBubbles, 300));
   setInterval(() => { if(S.mode === 'talk' && S.talkUrl && talkState === 'ok') talkPoll(); }, 60000);
   if(S.chatter) setTimeout(startChatter, 12000);
-  // 첫 화면 말풍선
-  AGENTS.forEach((a,i) => {
-    const last = lastMessageOf(a.id);
-    if(last) setTimeout(() => { setBubble(a.id, last.text); }, 400 + i * 220);
-  });
+  // 첫 화면 말풍선: 캐시로 먼저 띄우고, 공유 대화를 받은 뒤 한 번 더 맞춤
+  setTimeout(primeBubbles, 400);
 }
 boot();
 

@@ -1155,7 +1155,7 @@ async function geminiOnce(model, sys, prompt, key){
     body: JSON.stringify({
       systemInstruction:{ parts:[{ text:sys }] },
       contents:[{ role:'user', parts:[{ text:prompt }] }],
-      generationConfig:{ temperature:0.8, maxOutputTokens:4096 }
+      generationConfig:{ temperature:0.8, maxOutputTokens:2048 }
     })
   });
   const j = await r.json().catch(() => ({}));
@@ -1177,7 +1177,7 @@ async function claudeOnce(model, sys, prompt, key){
       'anthropic-version':'2023-06-01',
       'anthropic-dangerous-direct-browser-access':'true'
     },
-    body: JSON.stringify({ model, max_tokens:640, system:sys, messages:[{ role:'user', content:prompt }] })
+    body: JSON.stringify({ model, max_tokens:2048, system:sys, messages:[{ role:'user', content:prompt }] })
   });
   const j = await r.json().catch(() => ({}));
   if(!r.ok) throw apiErr(r.status, null, j);
@@ -1189,7 +1189,7 @@ async function deepseekOnce(model, sys, prompt, key){
   const r = await fetch('https://api.deepseek.com/chat/completions', {
     method:'POST',
     headers:{ 'content-type':'application/json', 'authorization':'Bearer ' + key },
-    body: JSON.stringify({ model, max_tokens:640, messages:[{ role:'system', content:sys }, { role:'user', content:prompt }] })
+    body: JSON.stringify({ model, max_tokens:2048, messages:[{ role:'system', content:sys }, { role:'user', content:prompt }] })
   });
   const j = await r.json().catch(() => ({}));
   if(!r.ok) throw apiErr(r.status, null, j);
@@ -1236,7 +1236,19 @@ function persona(id){
   const today = new Date().toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
   const tail = a.name.charCodeAt(a.name.length - 1);
   const isa = (tail >= 0xAC00 && tail <= 0xD7A3 && ((tail - 0xAC00) % 28) !== 0) ? '이라는' : '라는';
-  return `너는 '${a.name}'${isa} 이름의 AI 비서야. 역할: ${a.role}. 오늘은 ${today}이야. 날짜·요일·시간을 물으면 이 오늘 날짜를 기준으로 답해. 한국어로 짧고 다정하게, 2~3문장 이내로 답해. 이모지는 한두 개까지만. 상대는 오피스 대표님이야.`;
+  return `너는 '${a.name}'${isa} 유능한 AI 비서야(역할: ${a.role}). 오늘은 ${today}야. 한국어로 답해. ` +
+    '질문의 핵심을 정확히 파악해 구체적이고 실질적인 인사이트를 담아 답해. ' +
+    '모바일에서 읽기 좋게 3~6문장 또는 짧은 핵심 불릿으로 깔끔하게 정리하고, ' +
+    '방의 앞선 대화나 다른 AI의 의견이 있으면 자연스럽게 이어받아 보완하거나 다른 관점을 제시해. ' +
+    '날짜·요일·시간을 물으면 위의 오늘 날짜를 기준으로 답해. 상대는 오피스 대표님(다솜님)이야.';
+}
+
+/* 방 전체 맥락(시스템 안내 제외)을 발언자 이름과 함께 한 덩어리로 만듭니다. */
+function roomContext(limit){
+  const nameOf = m => (m.who === 'me' ? '다솜님' : (BY[m.who] ? BY[m.who].name : m.who));
+  const lines = msgs().filter(m => m.who !== 'system' && (m.text || '').trim()).slice(-(limit || 12))
+    .map(m => `[${nameOf(m)}] ${m.text}`);
+  return lines.join('\n');
 }
 
 /* 피클은 진짜 피클(백그라운드 비서)이 공유 DB에 답장을 올립니다 — 가짜 답변으로 덮지 않습니다. */
@@ -1264,9 +1276,8 @@ async function answerAs(id, text){
 
   if(S.mode === 'api' && hasKey(a.kind)){
     try{
-      const ctx = msgs().filter(m => m.who === 'me' || m.who === id).slice(-6)
-        .map(m => (m.who === 'me' ? '대표: ' : a.name + ': ') + m.text).join('\n');
-      const out = await callAPI(a.kind, persona(id), ctx + '\n' + a.name + ':');
+      const ctx = roomContext(12);
+      const out = await callAPI(a.kind, persona(id), (ctx ? ctx + '\n\n' : '') + `위 대화를 이어서, ${a.name}으로서 답해:`);
       typingOff();
       push({ who:id, text:out, ts:Date.now() });
       return;

@@ -1126,7 +1126,7 @@ function localReply(id, text){
 }
 function mentions(text){
   const ids = [];
-  if(/다들|모두|전부/.test(text)) return AGENTS.map(a => a.id);
+  if(/다들|모두|전부|너네|너희|끼리/.test(text)) return AGENTS.map(a => a.id);
   AGENTS.forEach(a => { if(text.includes('@' + a.name) || text.includes(a.name)) ids.push(a.id); });
   return ids;
 }
@@ -1330,11 +1330,14 @@ async function send(text){
     if(connected) primary = connected.id;
   }
   await answerAs(primary, t);
-  if(/다들|모두/.test(t)) return;
-  if(topic && Math.random() < .35){
-    const others = AGENTS.filter(a => a.id !== primary);
+  if(/다들|모두|전부|너네|너희|끼리/.test(t)) return;
+  const connectedOthers = AGENTS.filter(a => a.id !== primary && S.mode === 'api' && hasKey(a.kind));
+  if(connectedOthers.length > 0){
     await new Promise(r => setTimeout(r, 340));
-    await answerAs(pick(others).id, t);
+    await answerAs(connectedOthers[0].id, t);
+  } else if(topic && Math.random() < .35){
+    const others = AGENTS.filter(a => a.id !== primary && a.id !== 'pickle');
+    if(others.length){ await new Promise(r => setTimeout(r, 340)); await answerAs(pick(others).id, t); }
   }
 }
 

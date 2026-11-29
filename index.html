@@ -1236,7 +1236,7 @@ function persona(id){
   const today = new Date().toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric', weekday:'long' });
   const tail = a.name.charCodeAt(a.name.length - 1);
   const isa = (tail >= 0xAC00 && tail <= 0xD7A3 && ((tail - 0xAC00) % 28) !== 0) ? '이라는' : '라는';
-  return `너는 '${a.name}'${isa} 유능한 AI 비서야(역할: ${a.role}). 오늘은 ${today}야. 한국어로 답해. ` +
+  return `너는 '${a.name}'${isa} 유능한 AI 비서야(역할: ${a.role}). 오늘은 ${today}이야. 한국어로 답해. ` +
     '질문의 핵심을 정확히 파악해 구체적이고 실질적인 인사이트를 담아 답해. ' +
     '모바일에서 읽기 좋게 3~6문장 또는 짧은 핵심 불릿으로 깔끔하게 정리하고, ' +
     '방의 앞선 대화나 다른 AI의 의견이 있으면 자연스럽게 이어받아 보완하거나 다른 관점을 제시해. ' +

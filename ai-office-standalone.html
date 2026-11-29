@@ -6,6 +6,11 @@
 <title>AI 비서 오피스</title>
 <meta name="theme-color" content="#fff6ee">
 <meta name="description" content="AI 비서들이 상주하는 나만의 오피스 대시보드">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="AI 비서 오피스">
+<meta property="og:description" content="AI 비서들이 상주하는 나만의 오피스 대시보드">
+<meta property="og:image" content="office-bg.jpg">
+<meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
 <style>
 :root{
@@ -418,6 +423,7 @@ input,textarea{font:inherit;color:inherit}
       <div class="quick" id="quick">
         <button class="qchip" data-relay="claude">🍊 클로드에게 복사 <small>무료</small></button>
         <button class="qchip" data-relay="deepseek">🐳 딥시크에게 복사 <small>무료</small></button>
+        <button class="qchip" id="relayTalk">🗨️ 셋톡에 붙여넣기</button>
         <button class="qchip" data-mention="다들">📣 다들 불러보기</button>
       </div>
 
@@ -1149,6 +1155,15 @@ $('#relaySave').onclick = () => {
 };
 $('#relayClose').onclick = () => { $('#relayModal').hidden = true; };
 $$('[data-relay]').forEach(b => b.addEventListener('click', () => openRelay(b.dataset.relay)));
+$('#relayTalk').addEventListener('click', async () => {
+  const typed = inputEl.value.trim();
+  const lastMe = [...msgs()].reverse().find(m => m.who === 'me');
+  const q = typed || (lastMe ? lastMe.text : '');
+  if(!S.talkUrl){ openSettings(); toast('설정에서 셋톡 방 링크를 먼저 넣어 주세요'); return; }
+  if(q) await copyText(q);
+  window.open(normUrl(S.talkUrl), '_blank', 'noopener');
+  toast(q ? '질문을 복사했어요 · 셋톡 방에 붙여넣으세요' : '셋톡 방을 열었어요');
+});
 $$('[data-mention]').forEach(b => b.addEventListener('click', () => {
   inputEl.value = `@${b.dataset.mention} 다들 지금 뭐 하고 있어?`;
   inputEl.focus();

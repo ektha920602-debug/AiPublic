@@ -799,7 +799,16 @@ async function dbBoot(){
       lastDbId = S.msgs.reduce((n, m) => Math.max(n, m.dbId || 0), 0);
       save(); renderAll();
     }else{
-      await dbSeedWelcome();
+      /* 동시에 두 기기가 빈 방을 열어 환영 인사를 두 번 넣는 것을 막기 위해 한 번 더 확인합니다 */
+      await new Promise(r => setTimeout(r, 1200));
+      const again = await dbReq('select=*&order=id.asc&limit=200');
+      if(again.length){
+        S.msgs = again.map(msgFromRow);
+        lastDbId = S.msgs.reduce((n, m) => Math.max(n, m.dbId || 0), 0);
+        save(); renderAll();
+      }else{
+        await dbSeedWelcome();
+      }
     }
     setDbState('ok');
     resyncNeeded = false;

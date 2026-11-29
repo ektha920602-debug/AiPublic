@@ -422,7 +422,7 @@ input,textarea{font:inherit;color:inherit}
       </div>
 
       <form class="composer" id="composer" autocomplete="off">
-        <textarea id="input" rows="1" placeholder="할 말을 남겨 보세요 (@이름으로 지목 가능)" aria-label="메시지 입력"></textarea>
+        <textarea id="input" rows="1" placeholder="할 말을 남겨 보세요" aria-label="메시지 입력"></textarea>
         <button class="send" id="sendBtn" type="submit">보내기</button>
       </form>
       <p class="foot">대화는 이 브라우저에만 저장돼요 · Enter 전송 / Shift+Enter 줄바꿈</p>
@@ -618,13 +618,14 @@ const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function load(){
   try{
     const raw = localStorage.getItem(STORE);
-    if(!raw) return structuredClone(defaults);
+    if(!raw) return clone(defaults);
     const o = JSON.parse(raw);
-    return { ...structuredClone(defaults), ...o, keys:{ ...defaults.keys, ...(o.keys||{}) }, models:{ ...defaults.models, ...(o.models||{}) } };
-  }catch(e){ return structuredClone(defaults); }
+    return { ...clone(defaults), ...o, keys:{ ...defaults.keys, ...(o.keys||{}) }, models:{ ...defaults.models, ...(o.models||{}) } };
+  }catch(e){ return clone(defaults); }
 }
 function save(){
   try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){}
@@ -694,7 +695,7 @@ function selectAgent(id, fromScene){
     setBubble(id, last ? last.text : a.status);
     toast(`${a.emoji} ${a.name} · ${a.role}`);
   }
-  if(fromScene){
+  if(fromScene && window.innerWidth > 900){
     const list = $$('#msgs .msg').filter(m => m.dataset.agent === id);
     if(list.length) list[list.length-1].scrollIntoView({ block:'center', behavior:'smooth' });
   }
@@ -1212,7 +1213,7 @@ $('#saveSettings').onclick = () => {
 $('#wipeBtn').onclick = () => {
   if(!confirm('이 브라우저에 저장된 설정·키·대화를 모두 지울까요?')) return;
   try{ localStorage.removeItem(STORE); }catch(e){}
-  S = structuredClone(defaults);
+  S = clone(defaults);
   renderAll(); refreshAgentBadges(); setTalkState('idle'); closeSettings();
   toast('저장값을 모두 지웠어요');
 };

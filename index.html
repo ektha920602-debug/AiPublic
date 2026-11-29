@@ -463,7 +463,7 @@ input,textarea{font:inherit;color:inherit}
     <div class="field">
       <label for="kGemini">제미나이 · Google AI Studio</label>
       <div class="krow"><input id="kGemini" type="password" placeholder="AIza..." spellcheck="false"><button class="btn" data-test="gemini">확인</button></div>
-      <div class="krow" style="margin-top:6px"><input id="mGemini" placeholder="모델" spellcheck="false" value="gemini-2.0-flash"><span></span></div>
+      <div class="krow" style="margin-top:6px"><input id="mGemini" placeholder="모델" spellcheck="false" value="gemini-3.8-flash"><span></span></div>
     </div>
     <div class="field">
       <label for="kClaude">클로드 · Anthropic</label>
@@ -613,7 +613,7 @@ const defaults = {
   mode:'local',
   talkUrl:'',
   keys:{ gemini:'', claude:'', deepseek:'' },
-  models:{ gemini:'gemini-2.0-flash', claude:'claude-haiku-4-5', deepseek:'deepseek-chat' },
+  models:{ gemini:'gemini-3.8-flash', claude:'claude-haiku-4-5', deepseek:'deepseek-chat' },
   chatter:true,
   chatterSec:45,
   msgs:null,
@@ -1213,7 +1213,7 @@ $('#saveSettings').onclick = () => {
   S.mode = mode;
   S.talkUrl = $('#talkUrl').value.trim();
   S.keys = { gemini:$('#kGemini').value.trim(), claude:$('#kClaude').value.trim(), deepseek:$('#kDeepseek').value.trim() };
-  S.models = { gemini:$('#mGemini').value.trim() || 'gemini-2.0-flash', claude:$('#mClaude').value.trim() || 'claude-haiku-4-5', deepseek:$('#mDeepseek').value.trim() || 'deepseek-chat' };
+  S.models = { gemini:$('#mGemini').value.trim() || 'gemini-3.8-flash', claude:$('#mClaude').value.trim() || 'claude-haiku-4-5', deepseek:$('#mDeepseek').value.trim() || 'deepseek-chat' };
   S.chatter = $('#chatterSwitch').getAttribute('aria-pressed') === 'true';
   S.chatterSec = parseInt($('#chatterSec').value, 10) || 45;
   save(); closeSettings();

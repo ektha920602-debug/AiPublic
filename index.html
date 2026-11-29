@@ -630,7 +630,9 @@ function load(){
     const raw = localStorage.getItem(STORE);
     if(!raw) return clone(defaults);
     const o = JSON.parse(raw);
-    return { ...clone(defaults), ...o, keys:{ ...defaults.keys, ...(o.keys||{}) }, models:{ ...defaults.models, ...(o.models||{}) } };
+    const merged = { ...clone(defaults), ...o, keys:{ ...defaults.keys, ...(o.keys||{}) }, models:{ ...defaults.models, ...(o.models||{}) } };
+    if(!merged.models.gemini || merged.models.gemini.startsWith('gemini-2.0')) merged.models.gemini = 'gemini-3.8-flash';
+    return merged;
   }catch(e){ return clone(defaults); }
 }
 function save(){

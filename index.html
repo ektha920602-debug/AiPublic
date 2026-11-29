@@ -1590,6 +1590,7 @@ $('#wipeBtn').onclick = () => {
 $('#clearBtn').onclick = async () => {
   if(!confirm('대화 기록을 지울까요?\n공유 대화방(Supabase)에 쓴 글도 함께 지워집니다.')) return;
   S.msgs = []; save(); renderAll(); typingOff(); clearTimeout(pickleWaitTimer); pickleWaitUntil = 0;
+  AGENTS.forEach(a => setBubble(a.id, '자리 잡는 중…'));
   if(!dbReady()){ toast('대화 기록을 지웠어요'); return; }
   try{
     await dbClear();
